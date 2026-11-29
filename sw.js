@@ -1,34 +1,27 @@
-const CACHE_NAME
+const CACHE_NAME = 'masrofaty-v1.0.5'; 
 
-const CACHE_NAME = 'masrofaty-v1.0.4'; 
-
+// نحفظ الملفات الأساسية مالتك فقط
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './manifest.json',
-  'https://cdn.jsdelivr.net/npm/chart.js',
-  'https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap'
+  './manifest.json'
 ];
 
-// 1. تثبيت الكاش
 self.addEventListener('install', (event) => {
-  self.skipWaiting(); 
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      console.log('تم حفظ الملفات في الكاش بنجاح');
       return cache.addAll(ASSETS_TO_CACHE);
     })
   );
 });
 
-// 2. مسح الكاش القديم عند التفعيل
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((cache) => {
           if (cache !== CACHE_NAME) {
-            console.log('تم مسح الكاش القديم:', cache);
             return caches.delete(cache);
           }
         })
@@ -38,7 +31,6 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// 3. جلب الملفات (الشبكة أولاً، وإذا انقطع النت يجيب من الكاش)
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
@@ -55,4 +47,4 @@ self.addEventListener('fetch', (event) => {
         return caches.match(event.request);
       })
   );
-});
+}); 
