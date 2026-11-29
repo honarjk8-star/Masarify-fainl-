@@ -408,4 +408,12 @@ $('wlogo').src=document.querySelector('.logo').src;
 try{if(!localStorage.getItem('masarifi:welcomed')&&!num(cur().salary)&&!cur().expenses.length)$('welcome').hidden=false}catch(e){}
 $('wgo').onclick=()=>{try{localStorage.setItem('masarifi:welcomed','1')}catch(e){}$('welcome').hidden=true;showView('home');$('sal').focus()};
 </script>
+<link rel="manifest" href="manifest.json">
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
+</script> 
 </body></html>
