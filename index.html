@@ -487,12 +487,44 @@ $('wgo').onclick=()=>{try{localStorage.setItem('masarifi:welcomed','1')}catch(e)
 </div>
 
 <!-- ===== 2. زر فتح المساعد (هذا اللي راح يظهر بالواجهة) ===== -->
-<button onclick="openAI()" style="position: fixed; bottom: 80px; left: 20px; background: linear-gradient(135deg, #8b5cf6, #3b82f6); color: white; border: none; padding: 12px 16px; border-radius: 50px; font-family: 'Readex Pro'; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4); z-index: 999; display: flex; align-items: center; gap: 5px;">
-  🤖 المساعد الذكي
+<button onclick="openAI()" style="position: fixed; bottom: 80px; left: 20px; background: rgba(139, 92, 246, 0.15); border: 1px solid #8b5cf6; color: #fff; border-radius: 50%; width: 45px; height: 45px; font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(139, 92, 246, 0.3); z-index: 999;">
+  🤖
 </button>
-
 <!-- ===== 3. العقل المدبر (JavaScript) ===== -->
 <script>
+  // دالة ذكية تدور على بيانات المصاريف مهما كان اسمها
+  function getSmartExpenses() {
+    let commonKeys = ['expenses', 'transactions', 'data', 'records', 'items', 'list'];
+    for (let key of commonKeys) {
+      let val = localStorage.getItem(key);
+      if (val) {
+        try {
+          let parsed = JSON.parse(val);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        } catch (e) {}
+      }
+    }
+    for (let i = 0; i < localStorage.length; i++) {
+      let key = localStorage.key(i);
+      try {
+        let parsed = JSON.parse(localStorage.getItem(key));
+        if (Array.isArray(parsed) && parsed.length > 0 && (parsed[0].amount !== undefined || parsed[0].price !== undefined)) {
+          return parsed;
+        }
+      } catch (e) {}
+    }
+    return [];
+  }
+
+  function getSmartSalary() {
+    let keys = ['salary', 'income', 'mySalary', 'monthlyIncome', 'راتب'];
+    for (let k of keys) {
+      let v = localStorage.getItem(k);
+      if (v && !isNaN(v)) return Number(v);
+    }
+    return 0;
+  }
+
   function openAI() {
     document.getElementById('aiOverlay').style.display = 'block';
     document.getElementById('aiSheet').style.display = 'block';
@@ -510,28 +542,32 @@ $('wgo').onclick=()=>{try{localStorage.setItem('masarifi:welcomed','1')}catch(e)
   }
 
   function askAI(questionNumber) {
-    // ملاحظة: تأكد إن أسماء الـ localStorage مطابقة لللي تستخدمه بكودك (expenses, salary)
-    const expenses = JSON.parse(localStorage.getItem('expenses') || '[]');
-    const salary = Number(localStorage.getItem('salary') || 0);
-    const totalExpenses = expenses.reduce((sum, item) => sum + Number(item.amount), 0);
+    const expenses = getSmartExpenses();
+    const salary = getSmartSalary();
+    const totalExpenses = expenses.reduce((sum, item) => sum + Number(item.amount || item.price || 0), 0);
     const remaining = salary - totalExpenses;
     let answer = "";
 
     switch(questionNumber) {
       case 1: answer = `لقد صرفت إجمالي <b>${totalExpenses.toLocaleString()} د.ع</b> هذا الشهر حتى الآن.`; break;
-      case 2: 
-        answer = remaining > 0 ? `باقي من راتبك <b>${remaining.toLocaleString()} د.ع</b>. استمر بالادخار! 💪` : `للأسف، تجاوزت راتبك بـ <b>${Math.abs(remaining).toLocaleString()} د.ع</b>. ⚠️`; break;
+      case 2: answer = remaining > 0 ? `باقي من راتبك <b>${remaining.toLocaleString()} د.ع</b>. استمر بالادخار! 💪` : `للأسف، تجاوزت راتبك بـ <b>${Math.abs(remaining).toLocaleString()} د.ع</b>. ⚠️`; break;
       case 3: 
         if (expenses.length === 0) answer = "ما عندك مصاريف مسجلة.";
         else {
           const categories = {};
-          expenses.forEach(e => { categories[e.category] = (categories[e.category] || 0) + Number(e.amount); });
+          expenses.forEach(e => { 
+            let cat = e.category || e.type || 'غير مصنف';
+            let amt = Number(e.amount || e.price || 0);
+            categories[cat] = (categories[cat] || 0) + amt; 
+          });
           const top = Object.keys(categories).reduce((a, b) => categories[a] > categories[b] ? a : b);
           answer = `أكثر تصنيف صرفت عليه هو <b>"${top}"</b> بمبلغ <b>${categories[top].toLocaleString()} د.ع</b>.`;
         } break;
       case 4: answer = `معدل صرفك اليومي هو <b>${Math.round(totalExpenses / new Date().getDate()).toLocaleString()} د.ع</b>.`; break;
-      case 5: answer = `إجمالي الديون المسجلة هو <b>${(JSON.parse(localStorage.getItem('debts') || '[]').reduce((sum, d) => sum + Number(d.amount), 0)).toLocaleString()} د.ع</b>.`; break;
-      case 6: answer = `صرفت على الأكل والشرب <b>${expenses.filter(e => e.category.includes('أكل') || e.category.includes('شرب')).reduce((sum, e) => sum + Number(e.amount), 0).toLocaleString()} د.ع</b>.`; break;
+      case 5: answer = `إجمالي الديون المسجلة هو <b>${(JSON.parse(localStorage.getItem('debts') || '[]').reduce((sum, d) => sum + Number(d.amount || 0), 0)).toLocaleString()} د.ع</b>.`; break;
+      case 6: 
+        let food = expenses.filter(e => (e.category || '').includes('أكل') || (e.category || '').includes('شرب')).reduce((sum, e) => sum + Number(e.amount || e.price || 0), 0);
+        answer = `صرفت على الأكل والشرب <b>${food.toLocaleString()} د.ع</b>.`; break;
       case 7: answer = `راتبك (${salary.toLocaleString()}) - مصاريفك (${totalExpenses.toLocaleString()}) = صافي رصيدك <b>${remaining.toLocaleString()} د.ع</b>.`; break;
       case 8: answer = totalExpenses > salary * 0.8 ? "أنت تصرف أكثر من 80% من راتبك! حاول تلتزم بقاعدة 50/30/20." : "أداؤك ممتاز! حاول تحول جزء من الفائض لحساب ادخار."; break;
       case 9: answer = totalExpenses > salary ? "نعم، أنت في منطقة الخطر 🔴. مصاريفك أعلى من دخلك." : (totalExpenses > salary * 0.9 ? "أنت قريب من الخطر 🟡. كن حذراً." : "لا، وضعك المالي آمن 🟢."); break;
