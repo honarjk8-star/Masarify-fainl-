@@ -451,18 +451,20 @@ $('wgo').onclick=()=>{try{localStorage.setItem('masarifi:welcomed','1')}catch(e)
 </button>
 
 <!-- واجهة المساعد (Bottom Sheet) -->
-<div class="sheet-overlay" id="aiOverlay" onclick="closeAI()"></div>
-<div class="bottom-sheet" id="aiSheet">
-  <div class="sheet-handle"></div>
+    
+  </script> 
+  <!-- ===== 1. واجهة المساعد (مخفية أصلاً) ===== -->
+<div class="sheet-overlay" id="aiOverlay" onclick="closeAI()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:1000;"></div>
+<div class="bottom-sheet" id="aiSheet" style="display:none; position:fixed; bottom:0; left:0; right:0; background:#131c2a; border-radius:24px 24px 0 0; padding:20px; z-index:1001; transform: translateY(100%); transition: transform 0.3s ease;">
+  <div class="sheet-handle" style="width:40px; height:4px; background:#2a3545; border-radius:10px; margin:0 auto 20px;"></div>
   
   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-    <h2 style="margin: 0; color: #fff; font-size: 18px;">🤖 المساعد المالي الذكي</h2>
+    <h2 style="margin: 0; color: #fff; font-size: 18px; font-family:'Readex Pro';">🤖 المساعد المالي الذكي</h2>
     <button onclick="closeAI()" style="background: none; border: none; color: #8b98a5; font-size: 20px; cursor: pointer;">✖</button>
   </div>
   
-  <p style="color: #8b98a5; font-size: 13px; margin-bottom: 15px;">اختر سؤالاً من الأسئلة العشرة، وسأجيبك من بياناتك فوراً:</p>
+  <p style="color: #8b98a5; font-size: 13px; margin-bottom: 15px; font-family:'Readex Pro';">اختر سؤالاً من الأسئلة، وسأجيبك من بياناتك فوراً:</p>
   
-  <!-- أزرار الأسئلة العشرة -->
   <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;">
     <button class="ai-chip" onclick="askAI(1)">شكد صرفت هالشهر؟</button>
     <button class="ai-chip" onclick="askAI(2)">شكد باقي من راتبي؟</button>
@@ -476,119 +478,70 @@ $('wgo').onclick=()=>{try{localStorage.setItem('masarifi:welcomed','1')}catch(e)
     <button class="ai-chip" onclick="askAI(10)">شكد ادخرت؟</button>
   </div>
 
-  <!-- صندوق الجواب -->
-  <div id="aiAnswerBox" style="display: none; background: #0a1018; border: 1px solid #3b82f6; border-radius: 12px; padding: 15px; animation: fadeIn 0.3s ease;">
+  <div id="aiAnswerBox" style="display: none; background: #0a1018; border: 1px solid #3b82f6; border-radius: 12px; padding: 15px;">
     <div style="display: flex; gap: 10px; align-items: flex-start;">
       <div style="font-size: 24px;">🤖</div>
-      <p id="aiAnswerText" style="margin: 0; color: #fff; font-size: 14px; line-height: 1.6; font-family: 'Readex Pro';"></p>
+      <p id="aiAnswerText" style="margin: 0; color: #fff; font-size: 14px; line-height: 1.6; font-family:'Readex Pro';"></p>
     </div>
   </div>
-    </div>
-    // --- وظائف المساعد الذكي ---
+</div>
 
-function openAI() {
-  document.getElementById('aiOverlay').classList.add('show');
-  document.getElementById('aiSheet').classList.add('show');
-}
+<!-- ===== 2. زر فتح المساعد (هذا اللي راح يظهر بالواجهة) ===== -->
+<button onclick="openAI()" style="position: fixed; bottom: 80px; left: 20px; background: linear-gradient(135deg, #8b5cf6, #3b82f6); color: white; border: none; padding: 12px 16px; border-radius: 50px; font-family: 'Readex Pro'; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4); z-index: 999; display: flex; align-items: center; gap: 5px;">
+  🤖 المساعد الذكي
+</button>
 
-function closeAI() {
-  document.getElementById('aiOverlay').classList.remove('show');
-  document.getElementById('aiSheet').classList.remove('show');
-}
-
-function askAI(questionNumber) {
-  // 1. جلب البيانات من الذاكرة (تأكد من أسماء المتغيرات)
-  const expenses = JSON.parse(localStorage.getItem('expenses') || '[]');
-  const salary = Number(localStorage.getItem('salary') || 0);
-  const debts = JSON.parse(localStorage.getItem('debts') || '[]'); // إذا كنت تستخدم مصفوفة للديون
-  
-  const totalExpenses = expenses.reduce((sum, item) => sum + Number(item.amount), 0);
-  const remaining = salary - totalExpenses;
-  let answer = "";
-
-  // 2. الإجابة حسب السؤال
-  switch(questionNumber) {
-    case 1: // شكد صرفت هالشهر؟
-      answer = `لقد صرفت إجمالي <b>${totalExpenses.toLocaleString()} د.ع</b> هذا الشهر حتى الآن.`;
-      break;
-      
-    case 2: // شكد باقي من راتبي؟
-      if (remaining > 0) {
-        answer = `باقي من راتبك <b>${remaining.toLocaleString()} د.ع</b>. استمر بالادخار! 💪`;
-      } else {
-        answer = `للأسف، لقد تجاوزت راتبك بـ <b>${Math.abs(remaining).toLocaleString()} د.ع</b>. حاول تقلل من المصاريف الفترة الجاية. ⚠️`;
-      }
-      break;
-      
-    case 3: // شنو أكثر شي أصرف عليه؟
-      if (expenses.length === 0) {
-        answer = "ما عندك مصاريف مسجلة هذا الشهر عشان أحللها.";
-      } else {
-        const categories = {};
-        expenses.forEach(e => {
-          categories[e.category] = (categories[e.category] || 0) + Number(e.amount);
-        });
-        const topCategory = Object.keys(categories).reduce((a, b) => categories[a] > categories[b] ? a : b);
-        answer = `أكثر تصنيف صرفت عليه هو <b>"${topCategory}"</b> بمبلغ <b>${categories[topCategory].toLocaleString()} د.ع</b>.`;
-      }
-      break;
-      
-    case 4: // شكد معدل صرفي اليومي؟
-      const dayOfMonth = new Date().getDate();
-      const dailyAvg = totalExpenses / dayOfMonth;
-      answer = `معدل صرفك اليومي هو <b>${Math.round(dailyAvg).toLocaleString()} د.ع</b> في اليوم.`;
-      break;
-      
-    case 5: // شكد إجمالي ديوني؟
-      // نفترض إن الديون محفوظة بمصفوفة اسمها debts وفيها حقل type و amount
-      const totalDebts = debts.reduce((sum, d) => sum + Number(d.amount), 0);
-      answer = `إجمالي الديون المسجلة عندك هو <b>${totalDebts.toLocaleString()} د.ع</b> (سواء اللي إلك أو اللي عليك).`;
-      break;
-      
-    case 6: // شكد صرفت على الأكل؟
-      const foodExpense = expenses.filter(e => e.category.includes('أكل') || e.category.includes('شرب')).reduce((sum, e) => sum + Number(e.amount), 0);
-      answer = `صرفت على الأكل والشرب <b>${foodExpense.toLocaleString()} د.ع</b> هذا الشهر.`;
-      break;
-      
-    case 7: // شكد فلوسي الصافية؟
-      answer = `راتبك (${salary.toLocaleString()}) - مصاريفك (${totalExpenses.toLocaleString()}) = صافي رصيدك هو <b>${remaining.toLocaleString()} د.ع</b>.`;
-      break;
-      
-    case 8: // نصيحة مالية
-      if (totalExpenses > salary * 0.8) {
-        answer = "أنت تصرف أكثر من 80% من راتبك! حاول تلتزم بقاعدة 50/30/20 (50% احتياجات، 30% رغبات، 20% ادخار).";
-      } else if (remaining > 0) {
-        answer = "أداؤك ممتاز! حاول تحول جزء من الفائض لحساب ادخار أو استثمار عشان يزيد دخلك.";
-      } else {
-        answer = "حاول تسجل كل مصاريفك الصغيرة، هي اللي تاكل الميزانية بدون ما تحس.";
-      }
-      break;
-      
-    case 9: // هل أنا في خطر مالي؟
-      if (totalExpenses > salary) {
-        answer = "نعم، أنت في منطقة الخطر 🔴. مصاريفك أعلى من دخلك. جرب توقف المصاريف الكمالية فوراً.";
-      } else if (totalExpenses > salary * 0.9) {
-        answer = "أنت قريب من الخطر 🟡. مصاريفك قاربت على استهلاك الراتب كامل. كن حذراً.";
-      } else {
-        answer = "لا، وضعك المالي آمن 🟢 وممتاز جداً، استمر بهذا المستوى.";
-      }
-      break;
-      
-    case 10: // شكد ادخرت؟
-      const savings = Number(localStorage.getItem('savings') || 0); // إذا عندك متغير للادخار
-      answer = `مبلغ الادخار المسجل حالياً هو <b>${savings.toLocaleString()} د.ع</b>.`;
-      break;
+<!-- ===== 3. العقل المدبر (JavaScript) ===== -->
+<script>
+  function openAI() {
+    document.getElementById('aiOverlay').style.display = 'block';
+    document.getElementById('aiSheet').style.display = 'block';
+    setTimeout(() => {
+      document.getElementById('aiSheet').style.transform = 'translateY(0)';
+    }, 10);
   }
 
-  // 3. إظهار الجواب
-  const box = document.getElementById('aiAnswerBox');
-  const text = document.getElementById('aiAnswerText');
-  
-  box.style.display = 'none'; // نخفيه عشان نعيد تشغيل الأنيميشن
-  setTimeout(() => {
-    text.innerHTML = answer;
-    box.style.display = 'block';
-  }, 50);
-                        }
-  </script> 
+  function closeAI() {
+    document.getElementById('aiSheet').style.transform = 'translateY(100%)';
+    setTimeout(() => {
+      document.getElementById('aiOverlay').style.display = 'none';
+      document.getElementById('aiSheet').style.display = 'none';
+    }, 300);
+  }
+
+  function askAI(questionNumber) {
+    // ملاحظة: تأكد إن أسماء الـ localStorage مطابقة لللي تستخدمه بكودك (expenses, salary)
+    const expenses = JSON.parse(localStorage.getItem('expenses') || '[]');
+    const salary = Number(localStorage.getItem('salary') || 0);
+    const totalExpenses = expenses.reduce((sum, item) => sum + Number(item.amount), 0);
+    const remaining = salary - totalExpenses;
+    let answer = "";
+
+    switch(questionNumber) {
+      case 1: answer = `لقد صرفت إجمالي <b>${totalExpenses.toLocaleString()} د.ع</b> هذا الشهر حتى الآن.`; break;
+      case 2: 
+        answer = remaining > 0 ? `باقي من راتبك <b>${remaining.toLocaleString()} د.ع</b>. استمر بالادخار! 💪` : `للأسف، تجاوزت راتبك بـ <b>${Math.abs(remaining).toLocaleString()} د.ع</b>. ⚠️`; break;
+      case 3: 
+        if (expenses.length === 0) answer = "ما عندك مصاريف مسجلة.";
+        else {
+          const categories = {};
+          expenses.forEach(e => { categories[e.category] = (categories[e.category] || 0) + Number(e.amount); });
+          const top = Object.keys(categories).reduce((a, b) => categories[a] > categories[b] ? a : b);
+          answer = `أكثر تصنيف صرفت عليه هو <b>"${top}"</b> بمبلغ <b>${categories[top].toLocaleString()} د.ع</b>.`;
+        } break;
+      case 4: answer = `معدل صرفك اليومي هو <b>${Math.round(totalExpenses / new Date().getDate()).toLocaleString()} د.ع</b>.`; break;
+      case 5: answer = `إجمالي الديون المسجلة هو <b>${(JSON.parse(localStorage.getItem('debts') || '[]').reduce((sum, d) => sum + Number(d.amount), 0)).toLocaleString()} د.ع</b>.`; break;
+      case 6: answer = `صرفت على الأكل والشرب <b>${expenses.filter(e => e.category.includes('أكل') || e.category.includes('شرب')).reduce((sum, e) => sum + Number(e.amount), 0).toLocaleString()} د.ع</b>.`; break;
+      case 7: answer = `راتبك (${salary.toLocaleString()}) - مصاريفك (${totalExpenses.toLocaleString()}) = صافي رصيدك <b>${remaining.toLocaleString()} د.ع</b>.`; break;
+      case 8: answer = totalExpenses > salary * 0.8 ? "أنت تصرف أكثر من 80% من راتبك! حاول تلتزم بقاعدة 50/30/20." : "أداؤك ممتاز! حاول تحول جزء من الفائض لحساب ادخار."; break;
+      case 9: answer = totalExpenses > salary ? "نعم، أنت في منطقة الخطر 🔴. مصاريفك أعلى من دخلك." : (totalExpenses > salary * 0.9 ? "أنت قريب من الخطر 🟡. كن حذراً." : "لا، وضعك المالي آمن 🟢."); break;
+      case 10: answer = `مبلغ الادخار المسجل حالياً هو <b>${Number(localStorage.getItem('savings') || 0).toLocaleString()} د.ع</b>.`; break;
+    }
+
+    const box = document.getElementById('aiAnswerBox');
+    const text = document.getElementById('aiAnswerText');
+    box.style.display = 'none';
+    setTimeout(() => { text.innerHTML = answer; box.style.display = 'block'; }, 50);
+  }
+</script>
 </body></html>
