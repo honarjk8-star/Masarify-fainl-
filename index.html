@@ -594,54 +594,77 @@ $('wgo').onclick=()=>{try{localStorage.setItem('masarifi:welcomed','1')}catch(e)
 
 <!-- ===== 4. كود التشغيل (JavaScript) ===== -->
 <script>
-  function triggerAIOpen() {
-    const btn = document.getElementById('aiButton');
-    btn.style.transform = 'scale(1.3)';
-    setTimeout(() => { btn.style.transform = ''; }, 150);
-    setTimeout(() => { openAI(); }, 150);
-  }
-
-  function openAI() {
-    document.getElementById('aiOverlay').style.display = 'block';
-    document.getElementById('aiSheet').style.display = 'block';
-    setTimeout(() => { document.getElementById('aiSheet').style.transform = 'translateY(0)'; }, 10);
-  }
-
-  function closeAI() {
-    document.getElementById('aiSheet').style.transform = 'translateY(100%)';
-    setTimeout(() => {
-      document.getElementById('aiOverlay').style.display = 'none';
-      document.getElementById('aiSheet').style.display = 'none';
-    }, 300);
-  }
-
+  <script>
   function askAI(q) {
-    let expenses = [];
+    let totalExpenses = 0;
+    let salary = 0;
+    let categories = {};
+
+    // 1. جلب الراتب (ندور على أي مفتاح فيه كلمة راتب أو دخل)
     for (let i = 0; i < localStorage.length; i++) {
       let key = localStorage.key(i);
-      if (key.includes('salary') || key.includes('saving') || key.includes('theme') || key.includes('setting') || key.includes('debt')) continue;
+      if (key.includes('salary') || key.includes('income') || key === 'راتب') {
+        let val = Number(localStorage.getItem(key));
+        if (!isNaN(val) && val > 0) salary = val;
+      }
+    }
+
+    // 2. جلب المصاريف (نفحص كل البيانات المخزنة)
+    for (let i = 0; i < localStorage.length; i++) {
+      let key = localStorage.key(i);
+      // نتجاهل إعدادات التطبيق
+      if (key.includes('theme') || key.includes('setting')) continue;
+      
       try {
         let parsed = JSON.parse(localStorage.getItem(key));
-        if (Array.isArray(parsed) && parsed.length > 0 && (parsed[0].amount !== undefined || parsed[0].price !== undefined)) {
-          expenses = expenses.concat(parsed);
+        // إذا لقينا مصفوفة فيها كائنات فيها مبالغ
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          parsed.forEach(item => {
+            let amt = Number(item.amount || item.price || item.value || 0);
+            if (amt > 0) {
+              totalExpenses += amt;
+              let cat = item.category || item.type || 'أخرى';
+              categories[cat] = (categories[cat] || 0) + amt;
+            }
+          });
         }
       } catch (e) {}
     }
-    let salary = 0;
-    ['salary', 'income', 'mySalary', 'monthlyIncome'].forEach(k => {
-      let v = localStorage.getItem(k);
-      if (v && !isNaN(v)) salary = Number(v);
-    });
-    const total = expenses.reduce((sum, item) => sum + Number(item.amount || item.price || 0), 0);
-    
-    let answer = "";
-    if (q === 1) answer = `إجمالي مصاريفك: <b>${total.toLocaleString()} د.ع</b>`;
-    if (q === 2) answer = `باقي من راتبك: <b>${(salary - total).toLocaleString()} د.ع</b>`;
-    if (q === 3) answer = `أكثر شي تصرف عليه هو التصنيف الأول ببياناتك.`;
 
-    document.getElementById('aiAnswerBox').style.display = 'block';
-    document.getElementById('aiAnswerText').innerHTML = answer;
+    let remaining = salary - totalExpenses;
+    let answer = "";
+
+    // 3. الرد على الأسئلة
+    switch(q) {
+      case 1: answer = `إجمالي مصاريفك: <b>${totalExpenses.toLocaleString()} د.ع</b>`; break;
+      case 2: answer = `باقي من راتبك: <b>${remaining.toLocaleString()} د.ع</b>`; break;
+      case 3: 
+        let topCat = 'ماكو بيانات';
+        let topAmt = 0;
+        for(let c in categories) { if(categories[c] > topAmt) { topAmt = categories[c]; topCat = c; } }
+        answer = `أكثر شي تصرف عليه: <b>${topCat}</b> بمبلغ <b>${topAmt.toLocaleString()} د.ع</b>`; 
+        break;
+      case 4: answer = `معدل صرفك اليومي: <b>${Math.round(totalExpenses / new Date().getDate()).toLocaleString()} د.ع</b>`; break;
+      case 5: answer = `إجمالي ديونك: <b>0 د.ع</b>`; break; // سنتركها 0 مؤقتاً لأن الديون لها كودها الخاص
+      case 6: answer = `صرفت على الأكل: <b>${(categories['أكل وشرب'] || categories['أكل'] || 0).toLocaleString()} د.ع</b>`; break;
+      case 7: answer = `صافي رصيدك: <b>${remaining.toLocaleString()} د.ع</b>`; break;
+      case 8: answer = remaining > 0 ? "أداؤك ممتاز! استمر بالادخار 💪" : "انتبه، مصاريفك تجاوزت راتبك ⚠️"; break;
+      case 9: answer = totalExpenses > salary ? "نعم، أنت في خطر مالي 🔴" : "لا، وضعك آمن 🟢"; break;
+      case 10: answer = `مبلغ الادخار: <b>${Number(localStorage.getItem('savings') || 0).toLocaleString()} د.ع</b>`; break;
+      default: answer = "هذا السؤال تحت الإنشاء.";
+    }
+
+    // إظهار الجواب
+    const box = document.getElementById('aiAnswerBox');
+    const text = document.getElementById('aiAnswerText');
+    if(box && text) {
+      box.style.display = 'block';
+      text.innerHTML = answer;
+    } else {
+      alert(answer); // كخطة بديلة إذا ما لقى الصندوق
+    }
   }
+</script>
 </script>
 </body>
 </html>
