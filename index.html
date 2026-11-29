@@ -487,8 +487,9 @@ $('wgo').onclick=()=>{try{localStorage.setItem('masarifi:welcomed','1')}catch(e)
 </div>
 
 <!-- ===== 2. زر فتح المساعد (هذا اللي راح يظهر بالواجهة) ===== -->
-<button onclick="openAI()" style="position: fixed; bottom: 80px; left: 20px; background: rgba(139, 92, 246, 0.15); border: 1px solid #8b5cf6; color: #fff; border-radius: 50%; width: 45px; height: 45px; font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(139, 92, 246, 0.3); z-index: 999;">
-  🤖
+<!-- زر المساعد الذكي (معدل لليمين وللواجهة الرئيسية فقط) -->
+<button id="aiButton" class="ai-fab" onclick="triggerAIOpen()" style="display: flex;">
+  <span class="ai-emoji">🤖</span>
 </button>
 <!-- ===== 3. العقل المدبر (JavaScript) ===== -->
 <script>
@@ -579,5 +580,68 @@ $('wgo').onclick=()=>{try{localStorage.setItem('masarifi:welcomed','1')}catch(e)
     box.style.display = 'none';
     setTimeout(() => { text.innerHTML = answer; box.style.display = 'block'; }, 50);
   }
+  <script>
+  // كود سحري: يخفي ويظهر زر المساعد حسب التبويب المفتوح
+  document.addEventListener('click', function(e) {
+    // إذا ضغط المستخدم على أي زر من أزرار الشريط السفلي
+    if (e.target.closest('.nav-btn')) {
+      // نستنى جزء من الثانية عشان التبويب يتغير فعلياً
+      setTimeout(() => {
+        const homeTab = document.getElementById('home');
+        const aiBtn = document.getElementById('aiButton');
+        
+        // إذا كان قسم "الرئيسية" هو المفتوح، نطلع الزر
+        if (homeTab && aiBtn) {
+          if (homeTab.classList.contains('active')) {
+            aiBtn.style.display = 'flex';
+          } else {
+            aiBtn.style.display = 'none';
+          }
+        }
+      }, 50); // نستنى 50 جزء من الثانية
+    }
+  });
 </script>
+  <script>
+  // كود سحري: يخفي ويظهر زر المساعد حسب التبويب المفتوح
+  document.addEventListener('click', function(e) {
+    // إذا ضغط المستخدم على أي زر من أزرار الشريط السفلي
+    if (e.target.closest('.nav-btn')) {
+      // نستنى جزء من الثانية عشان التبويب يتغير فعلياً
+      setTimeout(() => {
+        const homeTab = document.getElementById('home');
+        const aiBtn = document.getElementById('aiButton');
+        
+        // إذا كان قسم "الرئيسية" هو المفتوح، نطلع الزر
+        if (homeTab && aiBtn) {
+          if (homeTab.classList.contains('active')) {
+            aiBtn.style.display = 'flex';
+          } else {
+            aiBtn.style.display = 'none';
+          }
+        }
+      }, 50); // نستنى 50 جزء من الثانية
+    }
+  });
+  </script
+  document.addEventListener('click', function(e) {
+    // إذا ضغط المستخدم على أي زر من أزرار الشريط السفلي
+    if (e.target.closest('.nav-btn')) {
+      // نستنى جزء من الثانية عشان التبويب يتغير فعلياً
+      setTimeout(() => {
+        const homeTab = document.getElementById('home');
+        const aiBtn = document.getElementById('aiButton');
+        
+        // إذا كان قسم "الرئيسية" هو المفتوح، نطلع الزر
+        if (homeTab && aiBtn) {
+          if (homeTab.classList.contains('active')) {
+            aiBtn.style.display = 'flex';
+          } else {
+            aiBtn.style.display = 'none';
+          }
+        }
+      }, 50); // نستنى 50 جزء من الثانية
+    }
+  });
+  </script>
 </body></html>
