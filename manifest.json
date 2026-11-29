@@ -1,0 +1,14 @@
+{
+{
+  "name": "مصاريفي - Masrofaty",
+  "short_name": "مصاريفي",
+  "description": "تطبيق ذكي لإدارة المصاريف والادخار",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a1018",
+  "theme_color": "#0a1018",
+  "orientation": "portrait",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": []
+}
