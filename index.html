@@ -438,233 +438,76 @@ $('wgo').onclick=()=>{try{localStorage.setItem('masarifi:welcomed','1')}catch(e)
       navigator.serviceWorker.register('./sw.js');
     });
   }
-</script> 
-  <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js');
-    });
-  }
-<!-- زر فتح المساعد الذكي (خليه جنب زر إضافة مصروف أو بأي مكان يناسبك) -->
-<button onclick="openAI()" style="background: linear-gradient(135deg, #8b5cf6, #3b82f6); color: white; border: none; padding: 10px 15px; border-radius: 12px; font-family: 'Readex Pro'; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 5px; margin: 10px auto; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);">
-  🤖 المساعد المالي
+<!-- ===== 1. زر المساعد (روبوت) ===== -->
+<button onclick="document.getElementById('aiOverlay').style.display='block'; document.getElementById('aiSheet').style.display='block'; setTimeout(() => { document.getElementById('aiSheet').style.transform='translateY(0)'; }, 10); generateTip();" 
+style="position: fixed; bottom: 90px; right: 20px; width: 65px; height: 65px; border-radius: 50%; background: linear-gradient(135deg, #8b5cf6, #3b82f6); border: 2px solid rgba(255,255,255,0.4); cursor: pointer; display: flex; justify-content: center; align-items: center; z-index: 999; font-size: 35px; box-shadow: 0 6px 20px rgba(139, 92, 246, 0.5); animation: floatBtn 3s infinite;">
+  🤖
 </button>
 
-<!-- واجهة المساعد (Bottom Sheet) -->
-    
-  </script> 
-  <!-- ===== 1. واجهة المساعد (مخفية أصلاً) ===== -->
-<div class="sheet-overlay" id="aiOverlay" onclick="closeAI()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:1000;"></div>
-<div class="bottom-sheet" id="aiSheet" style="display:none; position:fixed; bottom:0; left:0; right:0; background:#131c2a; border-radius:24px 24px 0 0; padding:20px; z-index:1001; transform: translateY(100%); transition: transform 0.3s ease;">
-  <div class="sheet-handle" style="width:40px; height:4px; background:#2a3545; border-radius:10px; margin:0 auto 20px;"></div>
-  
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-    <h2 style="margin: 0; color: #fff; font-size: 18px; font-family:'Readex Pro';">🤖 المساعد المالي الذكي</h2>
-    <button onclick="closeAI()" style="background: none; border: none; color: #8b98a5; font-size: 20px; cursor: pointer;">✖</button>
-  </div>
-  
-  <p style="color: #8b98a5; font-size: 13px; margin-bottom: 15px; font-family:'Readex Pro';">اختر سؤالاً من الأسئلة، وسأجيبك من بياناتك فوراً:</p>
-  
-  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;">
-    <button class="ai-chip" onclick="askAI(1)">شكد صرفت هالشهر؟</button>
-    <button class="ai-chip" onclick="askAI(2)">شكد باقي من راتبي؟</button>
-    <button class="ai-chip" onclick="askAI(3)">شنو أكثر شي أصرف عليه؟</button>
-    <button class="ai-chip" onclick="askAI(4)">شكد معدل صرفي اليومي؟</button>
-    <button class="ai-chip" onclick="askAI(5)">شكد إجمالي ديوني؟</button>
-    <button class="ai-chip" onclick="askAI(6)">شكد صرفت على الأكل؟</button>
-    <button class="ai-chip" onclick="askAI(7)">شكد فلوسي الصافية؟</button>
-    <button class="ai-chip" onclick="askAI(8)">نصيحة مالية إلك؟</button>
-    <button class="ai-chip" onclick="askAI(9)">هل أنا في خطر مالي؟</button>
-    <button class="ai-chip" onclick="askAI(10)">شكد ادخرت؟</button>
-  </div>
+<!-- ===== 2. واجهة المساعد (Bottom Sheet) ===== -->
+<div id="aiOverlay" onclick="document.getElementById('aiSheet').style.transform='translateY(100%)'; setTimeout(() => { document.getElementById('aiOverlay').style.display='none'; document.getElementById('aiSheet').style.display='none'; }, 300);" 
+style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index: 1000;"></div>
 
-  <div id="aiAnswerBox" style="display: none; background: #0a1018; border: 1px solid #3b82f6; border-radius: 12px; padding: 15px;">
-    <div style="display: flex; gap: 10px; align-items: flex-start;">
-      <div style="font-size: 24px;">🤖</div>
-      <p id="aiAnswerText" style="margin: 0; color: #fff; font-size: 14px; line-height: 1.6; font-family:'Readex Pro';"></p>
-    </div>
-  </div>
-</div>
-
-<!-- ===== 2. زر فتح المساعد (هذا اللي راح يظهر بالواجهة) ===== -->
-<!-- زر المساعد الذكي (معدل لليمين وللواجهة الرئيسية فقط) -->
-<button id="aiButton" class="ai-fab" onclick="triggerAIOpen()" style="display: flex;">
-  <span class="ai-emoji">🤖</span>
-</button>
-<!-- ===== 3. العقل المدبر (JavaScript) ===== -->
-<!-- ===== تصميم الزر التفاعلي (CSS) ===== -->
-<style>
-  .ai-fab-alive {
-    position: fixed;
-    bottom: 90px;
-    right: 20px;
-    width: 65px;
-    height: 65px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #8b5cf6, #3b82f6);
-    border: 2px solid rgba(255, 255, 255, 0.4);
-    cursor: pointer;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 999;
-    /* حركة الطفو + النبض */
-    animation: floatBtn 3s ease-in-out infinite, pulseGlow 2s infinite;
-    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  }
-
-  .ai-fab-alive:active {
-    transform: scale(0.8) !important; /* ينضغط لما تضغط عليه */
-  }
-
-  .ai-robot-face {
-    font-size: 35px;
-    display: inline-block;
-    /* حركة هز الرأس */
-    animation: wiggleRobot 4s ease-in-out infinite;
-  }
-
-  /* 1. حركة الطفو */
-  @keyframes floatBtn {
-    0% { transform: translateY(0px); }
-    50% { transform: translateY(-12px); }
-    100% { transform: translateY(0px); }
-  }
-
-  /* 2. حركة النبض (الهالة) */
-  @keyframes pulseGlow {
-    0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.8); }
-    70% { box-shadow: 0 0 0 20px rgba(139, 92, 246, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); }
-  }
-
-  /* 3. حركة هز الرأس */
-  @keyframes wiggleRobot {
-    0%, 100% { transform: rotate(0deg); }
-    10% { transform: rotate(15deg); }
-    20% { transform: rotate(-10deg); }
-    30% { transform: rotate(10deg); }
-    40% { transform: rotate(0deg); }
-  }
-</style>
-
-<!-- ===== زر المساعد (HTML) ===== -->
-<button id="aiButton" class="ai-fab-alive" onclick="triggerAIOpen()">
-  <span class="ai-robot-face">🤖</span>
-</button>
-
-<!-- ===== العقل المدبر (JS) ===== -->
-<!-- ===== 1. ستايل الزر ===== -->
-<style>
-  .ai-fab-alive {
-    position: fixed; bottom: 90px; right: 20px; width: 65px; height: 65px; border-radius: 50%;
-    background: linear-gradient(135deg, #8b5cf6, #3b82f6); border: 2px solid rgba(255, 255, 255, 0.4);
-    cursor: pointer; display: flex; justify-content: center; align-items: center; z-index: 999;
-    animation: floatBtn 3s ease-in-out infinite, pulseGlow 2s infinite;
-  }
-  .ai-robot-face { font-size: 35px; display: inline-block; animation: wiggleRobot 4s ease-in-out infinite; }
-  @keyframes floatBtn { 0% { transform: translateY(0px); } 50% { transform: translateY(-12px); } 100% { transform: translateY(0px); } }
-  @keyframes pulseGlow { 0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.8); } 70% { box-shadow: 0 0 0 20px rgba(139, 92, 246, 0); } 100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); } }
-  @keyframes wiggleRobot { 0%, 100% { transform: rotate(0deg); } 10% { transform: rotate(15deg); } 20% { transform: rotate(-10deg); } 30% { transform: rotate(10deg); } 40% { transform: rotate(0deg); } }
-</style>
-
-<!-- ===== 2. زر الروبوت ===== -->
-<button id="aiButton" class="ai-fab-alive" onclick="triggerAIOpen()">
-  <span class="ai-robot-face">🤖</span>
-</button>
-
-<!-- ===== 3. واجهة المساعد ===== -->
-<div id="aiOverlay" onclick="closeAI()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:1000;"></div>
-<div id="aiSheet" style="display:none; position:fixed; bottom:0; left:0; right:0; background:#131c2a; border-radius:24px 24px 0 0; padding:20px; z-index:1001; transform: translateY(100%); transition: transform 0.3s ease;">
+<div id="aiSheet" style="display:none; position:fixed; bottom:0; left:0; right:0; background:#131c2a; border-radius:24px 24px 0 0; padding:20px; z-index: 1001; transform: translateY(100%); transition: transform 0.3s ease;">
   <div style="width:40px; height:4px; background:#2a3545; border-radius:10px; margin:0 auto 20px;"></div>
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-    <h2 style="margin: 0; color: #fff; font-size: 18px; font-family:'Readex Pro';">🤖 المساعد المالي الذكي</h2>
-    <button onclick="closeAI()" style="background: none; border: none; color: #8b98a5; font-size: 20px; cursor: pointer;">✖</button>
+  
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2 style="margin: 0; color: #fff; font-size: 18px; font-family:'Readex Pro';">💡 مستشارك المالي</h2>
+    <button onclick="document.getElementById('aiSheet').style.transform='translateY(100%)'; setTimeout(() => { document.getElementById('aiOverlay').style.display='none'; document.getElementById('aiSheet').style.display='none'; }, 300);" 
+    style="background: none; border: none; color: #8b98a5; font-size: 20px; cursor: pointer;">✖</button>
   </div>
-  <p style="color: #8b98a5; font-size: 13px; margin-bottom: 15px; font-family:'Readex Pro';">اختر سؤالاً:</p>
-  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;">
-    <button class="ai-chip" onclick="askAI(1)">شكد صرفت هالشهر؟</button>
-    <button class="ai-chip" onclick="askAI(2)">شكد باقي من راتبي؟</button>
-    <button class="ai-chip" onclick="askAI(3)">شنو أكثر شي أصرف عليه؟</button>
+
+  <!-- صندوق النصيحة -->
+  <div style="background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid #3b82f6; border-radius: 16px; padding: 30px 20px; text-align: center; margin-bottom: 20px; position: relative;">
+    <div style="font-size: 40px; margin-bottom: 15px;">💡</div>
+    <p id="tipText" style="margin: 0; color: #fff; font-size: 16px; line-height: 1.8; font-family:'Readex Pro'; font-weight: 500;">جاري تحضير النصيحة...</p>
   </div>
-  <div id="aiAnswerBox" style="display: none; background: #0a1018; border: 1px solid #3b82f6; border-radius: 12px; padding: 15px;">
-    <p id="aiAnswerText" style="margin: 0; color: #fff; font-size: 14px; line-height: 1.6; font-family:'Readex Pro';"></p>
-  </div>
+
+  <!-- زر نصيحة جديدة -->
+  <button onclick="generateTip()" style="width: 100%; padding: 15px; background: #3b82f6; color: #fff; border: none; border-radius: 12px; font-family:'Readex Pro'; font-size: 16px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px;">
+    🔄 أعطني نصيحة جديدة
+  </button>
 </div>
 
-<!-- ===== 4. كود التشغيل (JavaScript) ===== -->
+<!-- ===== 3. كود التشغيل (JavaScript) ===== -->
+<style>
+  @keyframes floatBtn { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+</style>
+
 <script>
-  <script>
-  function askAI(q) {
-    let totalExpenses = 0;
-    let salary = 0;
-    let categories = {};
+  const financialTips = [
+    "خصص 10% من راتبك للادخار الطارئ قبل ما تفكر تصرفه.",
+    "سجل مصاريفك الصغيرة (قهوة، سناك، تكسي)، هي اللي تاكل الراتب بدون ما تحس.",
+    "لا تصرف أكثر من 50% من راتبك على الاحتياجات الأساسية.",
+    "قبل أي شراء غالي، استنى 24 ساعة وفكر بيه مرة ثانية، راح تكتشف إنك ما تحتاجه.",
+    "الديون تاكل البركة، حاول تسدد ديونك أول بأول قبل ما تزيد.",
+    "حاول تفصل فلوس الطوارئ عن فلوس المصاريف اليومية.",
+    "استثمر جزء من مدخراتك بالذهب أو الدولار لحماية قيمتها من التضخم.",
+    "قاعدة 50/30/20: 50% احتياجات، 30% رغبات، 20% ادخار.",
+    "إذا زاد دخلك، لا تزود مصاريفك بنفس النسبة، خلي الفرق للادخار.",
+    "الاشتراكات الشهرية (ألعاب، تطبيقات) راجعها وامسح اللي ما تحتاجه.",
+    "بدل ما تشتري قهوة كل يوم من برا، جرب تسويها بالبيت ووفر الفلوس.",
+    "الفلوس اللي تصرفها على الترفيه لازم تكون محددة بميزانية، مو عشوائية.",
+    "حاول تسدد ديونك ذات الفوائد العالية أولاً.",
+    "لا تقارن مصاريفك بمصاريف الناس، كل واحد وظرفه.",
+    "خصص محفظة للطوارئ مثل تصليح سيارة أو علاج مفاجئ.",
+    "تذكر: اللي يبقى بجيبك هو اللي يهم، مو اللي تكسبه."
+  ];
 
-    // 1. جلب الراتب (ندور على أي مفتاح فيه كلمة راتب أو دخل)
-    for (let i = 0; i < localStorage.length; i++) {
-      let key = localStorage.key(i);
-      if (key.includes('salary') || key.includes('income') || key === 'راتب') {
-        let val = Number(localStorage.getItem(key));
-        if (!isNaN(val) && val > 0) salary = val;
-      }
-    }
-
-    // 2. جلب المصاريف (نفحص كل البيانات المخزنة)
-    for (let i = 0; i < localStorage.length; i++) {
-      let key = localStorage.key(i);
-      // نتجاهل إعدادات التطبيق
-      if (key.includes('theme') || key.includes('setting')) continue;
-      
-      try {
-        let parsed = JSON.parse(localStorage.getItem(key));
-        // إذا لقينا مصفوفة فيها كائنات فيها مبالغ
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          parsed.forEach(item => {
-            let amt = Number(item.amount || item.price || item.value || 0);
-            if (amt > 0) {
-              totalExpenses += amt;
-              let cat = item.category || item.type || 'أخرى';
-              categories[cat] = (categories[cat] || 0) + amt;
-            }
-          });
-        }
-      } catch (e) {}
-    }
-
-    let remaining = salary - totalExpenses;
-    let answer = "";
-
-    // 3. الرد على الأسئلة
-    switch(q) {
-      case 1: answer = `إجمالي مصاريفك: <b>${totalExpenses.toLocaleString()} د.ع</b>`; break;
-      case 2: answer = `باقي من راتبك: <b>${remaining.toLocaleString()} د.ع</b>`; break;
-      case 3: 
-        let topCat = 'ماكو بيانات';
-        let topAmt = 0;
-        for(let c in categories) { if(categories[c] > topAmt) { topAmt = categories[c]; topCat = c; } }
-        answer = `أكثر شي تصرف عليه: <b>${topCat}</b> بمبلغ <b>${topAmt.toLocaleString()} د.ع</b>`; 
-        break;
-      case 4: answer = `معدل صرفك اليومي: <b>${Math.round(totalExpenses / new Date().getDate()).toLocaleString()} د.ع</b>`; break;
-      case 5: answer = `إجمالي ديونك: <b>0 د.ع</b>`; break; // سنتركها 0 مؤقتاً لأن الديون لها كودها الخاص
-      case 6: answer = `صرفت على الأكل: <b>${(categories['أكل وشرب'] || categories['أكل'] || 0).toLocaleString()} د.ع</b>`; break;
-      case 7: answer = `صافي رصيدك: <b>${remaining.toLocaleString()} د.ع</b>`; break;
-      case 8: answer = remaining > 0 ? "أداؤك ممتاز! استمر بالادخار 💪" : "انتبه، مصاريفك تجاوزت راتبك ⚠️"; break;
-      case 9: answer = totalExpenses > salary ? "نعم، أنت في خطر مالي 🔴" : "لا، وضعك آمن 🟢"; break;
-      case 10: answer = `مبلغ الادخار: <b>${Number(localStorage.getItem('savings') || 0).toLocaleString()} د.ع</b>`; break;
-      default: answer = "هذا السؤال تحت الإنشاء.";
-    }
-
-    // إظهار الجواب
-    const box = document.getElementById('aiAnswerBox');
-    const text = document.getElementById('aiAnswerText');
-    if(box && text) {
-      box.style.display = 'block';
-      text.innerHTML = answer;
-    } else {
-      alert(answer); // كخطة بديلة إذا ما لقى الصندوق
-    }
+  function generateTip() {
+    const randomIndex = Math.floor(Math.random() * financialTips.length);
+    const tipElement = document.getElementById('tipText');
+    
+    tipElement.style.opacity = '0';
+    tipElement.style.transform = 'scale(0.95)';
+    tipElement.style.transition = 'all 0.2s';
+    
+    setTimeout(() => {
+      tipElement.innerText = financialTips[randomIndex];
+      tipElement.style.opacity = '1';
+      tipElement.style.transform = 'scale(1)';
+    }, 200);
   }
-</script>
 </script>
 </body>
 </html>
