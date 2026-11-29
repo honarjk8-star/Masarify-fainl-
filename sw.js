@@ -1,4 +1,4 @@
-const CACHE_NAME = 'masrofaty-v1.1.1'; 
+const CACHE_NAME = 'masrofaty-v1.2.1'; 
 
 // نحفظ الملفات الأساسية مالتك فقط
 const ASSETS_TO_CACHE = [
