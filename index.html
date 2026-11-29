@@ -555,28 +555,166 @@ $('wgo').onclick=()=>{try{localStorage.setItem('masarifi:welcomed','1')}catch(e)
 
 <!-- ===== العقل المدبر (JS) ===== -->
 <script>
+  <!-- ========================================== -->
+<!-- 1. واجهة المساعد (Bottom Sheet) -->
+<!-- ========================================== -->
+<div id="aiOverlay" onclick="closeAI()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:1000;"></div>
+<div id="aiSheet" style="display:none; position:fixed; bottom:0; left:0; right:0; background:#131c2a; border-radius:24px 24px 0 0; padding:20px; z-index:1001; transform: translateY(100%); transition: transform 0.3s ease;">
+  <div style="width:40px; height:4px; background:#2a3545; border-radius:10px; margin:0 auto 20px;"></div>
+  
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+    <h2 style="margin: 0; color: #fff; font-size: 18px; font-family:'Readex Pro';">🤖 المساعد المالي الذكي</h2>
+    <button onclick="closeAI()" style="background: none; border: none; color: #8b98a5; font-size: 20px; cursor: pointer;">✖</button>
+  </div>
+  
+  <p style="color: #8b98a5; font-size: 13px; margin-bottom: 15px; font-family:'Readex Pro';">اختر سؤالاً، وسأجيبك من بياناتك فوراً:</p>
+  
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;">
+    <button class="ai-chip" onclick="askAI(1)">شكد صرفت هالشهر؟</button>
+    <button class="ai-chip" onclick="askAI(2)">شكد باقي من راتبي؟</button>
+    <button class="ai-chip" onclick="askAI(3)">شنو أكثر شي أصرف عليه؟</button>
+    <button class="ai-chip" onclick="askAI(4)">شكد معدل صرفي اليومي؟</button>
+    <button class="ai-chip" onclick="askAI(5)">شكد إجمالي ديوني؟</button>
+    <button class="ai-chip" onclick="askAI(6)">شكد صرفت على الأكل؟</button>
+    <button class="ai-chip" onclick="askAI(7)">شكد فلوسي الصافية؟</button>
+    <button class="ai-chip" onclick="askAI(8)">نصيحة مالية إلك؟</button>
+    <button class="ai-chip" onclick="askAI(9)">هل أنا في خطر مالي؟</button>
+    <button class="ai-chip" onclick="askAI(10)">شكد ادخرت؟</button>
+  </div>
+
+  <div id="aiAnswerBox" style="display: none; background: #0a1018; border: 1px solid #3b82f6; border-radius: 12px; padding: 15px;">
+    <div style="display: flex; gap: 10px; align-items: flex-start;">
+      <div style="font-size: 24px;">🤖</div>
+      <p id="aiAnswerText" style="margin: 0; color: #fff; font-size: 14px; line-height: 1.6; font-family:'Readex Pro';"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 2. الزر التفاعلي (HTML + CSS) -->
+<!-- ========================================== -->
+<style>
+  .ai-fab-alive {
+    position: fixed; bottom: 90px; right: 20px; width: 65px; height: 65px; border-radius: 50%;
+    background: linear-gradient(135deg, #8b5cf6, #3b82f6); border: 2px solid rgba(255, 255, 255, 0.4);
+    cursor: pointer; display: flex; justify-content: center; align-items: center; z-index: 999;
+    animation: floatBtn 3s ease-in-out infinite, pulseGlow 2s infinite;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .ai-fab-alive:active { transform: scale(0.8) !important; }
+  .ai-robot-face { font-size: 35px; display: inline-block; animation: wiggleRobot 4s ease-in-out infinite; }
+  .ai-chip {
+    background: #18233a; color: #8b98a5; border: 1px solid #2a3545; padding: 8px 12px;
+    border-radius: 20px; font-family: 'Readex Pro'; font-size: 12px; cursor: pointer; transition: all 0.2s;
+  }
+  .ai-chip:active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+  @keyframes floatBtn { 0% { transform: translateY(0px); } 50% { transform: translateY(-12px); } 100% { transform: translateY(0px); } }
+  @keyframes pulseGlow { 0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.8); } 70% { box-shadow: 0 0 0 20px rgba(139, 92, 246, 0); } 100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); } }
+  @keyframes wiggleRobot { 0%, 100% { transform: rotate(0deg); } 10% { transform: rotate(15deg); } 20% { transform: rotate(-10deg); } 30% { transform: rotate(10deg); } 40% { transform: rotate(0deg); } }
+</style>
+
+<button id="aiButton" class="ai-fab-alive" onclick="triggerAIOpen()">
+  <span class="ai-robot-face">🤖</span>
+</button>
+
+<!-- ========================================== -->
+<!-- 3. العقل المدبر (JavaScript) -->
+<!-- ========================================== -->
+<script>
   function triggerAIOpen() {
-    // نضيف حركة نطة سريعة لما يضغط عليه
     const btn = document.getElementById('aiButton');
     btn.style.transform = 'scale(1.3)';
     setTimeout(() => { btn.style.transform = ''; }, 150);
-    
-    // نفتح المساعد بعد جزء من الثانية
     setTimeout(() => { openAI(); }, 150);
   }
 
-  // إخفاء وإظهار الزر حسب التبويب
+  function openAI() {
+    document.getElementById('aiOverlay').style.display = 'block';
+    document.getElementById('aiSheet').style.display = 'block';
+    setTimeout(() => {
+      document.getElementById('aiSheet').style.transform = 'translateY(0)';
+    }, 10);
+  }
+
+  function closeAI() {
+    document.getElementById('aiSheet').style.transform = 'translateY(100%)';
+    setTimeout(() => {
+      document.getElementById('aiOverlay').style.display = 'none';
+      document.getElementById('aiSheet').style.display = 'none';
+    }, 300);
+  }
+
+  // دوال ذكية تقرأ البيانات مهما كان اسمها
+  function getSmartExpenses() {
+    let allExpenses = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      let key = localStorage.key(i);
+      if (key.includes('salary') || key.includes('saving') || key.includes('theme') || key.includes('setting') || key.includes('debt')) continue;
+      try {
+        let parsed = JSON.parse(localStorage.getItem(key));
+        if (Array.isArray(parsed) && parsed.length > 0 && (parsed[0].amount !== undefined || parsed[0].price !== undefined || parsed[0].value !== undefined)) {
+          allExpenses = allExpenses.concat(parsed);
+        }
+      } catch (e) {}
+    }
+    return allExpenses;
+  }
+
+  function getSmartSalary() {
+    let keys = ['salary', 'income', 'mySalary', 'monthlyIncome', 'راتب'];
+    for (let k of keys) {
+      let v = localStorage.getItem(k);
+      if (v && !isNaN(v)) return Number(v);
+    }
+    return 0;
+  }
+
+  function askAI(q) {
+    const expenses = getSmartExpenses();
+    const salary = getSmartSalary();
+    const totalExpenses = expenses.reduce((sum, item) => sum + Number(item.amount || item.price || item.value || 0), 0);
+    const remaining = salary - totalExpenses;
+    let answer = "";
+
+    switch(q) {
+      case 1: answer = `إجمالي ما صرفته هو <b>${totalExpenses.toLocaleString()} د.ع</b>.`; break;
+      case 2: answer = remaining > 0 ? `باقي من راتبك <b>${remaining.toLocaleString()} د.ع</b>. 💪` : `تجاوزت راتبك بـ <b>${Math.abs(remaining).toLocaleString()} د.ع</b>. ⚠️`; break;
+      case 3: 
+        if (expenses.length === 0) answer = "ما لقيت مصاريف مسجلة.";
+        else {
+          const categories = {};
+          expenses.forEach(e => { let cat = e.category || e.type || 'غير مصنف'; categories[cat] = (categories[cat] || 0) + Number(e.amount || e.price || e.value || 0); });
+          const top = Object.keys(categories).reduce((a, b) => categories[a] > categories[b] ? a : b);
+          answer = `أكثر تصنيف صرفت عليه هو <b>"${top}"</b> بمبلغ <b>${categories[top].toLocaleString()} د.ع</b>.`;
+        } break;
+      case 4: answer = `معدل صرفك اليومي هو <b>${Math.round(totalExpenses / new Date().getDate()).toLocaleString()} د.ع</b>.`; break;
+      case 5: 
+        let debtsData = JSON.parse(localStorage.getItem('debts') || '[]');
+        let totalDebts = debtsData.reduce((sum, d) => sum + Number(d.amount || d.value || 0), 0);
+        answer = `إجمالي الديون المسجلة هو <b>${totalDebts.toLocaleString()} د.ع</b>.`; break;
+      case 6: 
+        let food = expenses.filter(e => (e.category || '').includes('أكل') || (e.category || '').includes('شرب')).reduce((sum, e) => sum + Number(e.amount || e.price || e.value || 0), 0);
+        answer = `صرفت على الأكل والشرب <b>${food.toLocaleString()} د.ع</b>.`; break;
+      case 7: answer = `صافي رصيدك المتوقع هو <b>${remaining.toLocaleString()} د.ع</b>.`; break;
+      case 8: answer = "نصيحة: حاول تسجل كل مصاريفك الصغيرة، هي اللي تاكل الميزانية بدون ما تحس."; break;
+      case 9: answer = totalExpenses > salary ? "وضعك خطر 🔴، مصاريفك أعلى من راتبك!" : "وضعك المالي آمن 🟢."; break;
+      case 10: answer = `مبلغ الادخار المسجل هو <b>${Number(localStorage.getItem('savings') || 0).toLocaleString()} د.ع</b>.`; break;
+    }
+
+    const box = document.getElementById('aiAnswerBox');
+    const text = document.getElementById('aiAnswerText');
+    box.style.display = 'none';
+    setTimeout(() => { text.innerHTML = answer; box.style.display = 'block'; }, 50);
+  }
+
+  // إخفاء الزر بالصفحات الثانية
   document.addEventListener('click', function(e) {
     if (e.target.closest('.nav-btn')) {
       setTimeout(() => {
         const homeTab = document.getElementById('home');
         const aiBtn = document.getElementById('aiButton');
         if (homeTab && aiBtn) {
-          if (homeTab.classList.contains('active')) {
-            aiBtn.style.display = 'flex';
-          } else {
-            aiBtn.style.display = 'none';
-          }
+          aiBtn.style.display = homeTab.classList.contains('active') ? 'flex' : 'none';
         }
       }, 50);
     }
